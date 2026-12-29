@@ -187,27 +187,6 @@ You can obtain an API key from:
 
 ---
 
-## 🖼️ Application Screenshots
-
-Add screenshots of your actual application here.
-
-### Login & Registration
-<!-- Add login screenshot here -->
-
-### Student Dashboard
-<!-- Add dashboard screenshot here -->
-
-### AI Study Planner
-<!-- Add study planner screenshot here -->
-
-### AI Study Assistant
-<!-- Add assistant screenshot here -->
-
-### Progress Tracker
-<!-- Add progress tracker screenshot here -->
-
----
-
 ## 🔒 Security & Data
 
 - API credentials are stored in environment variables.
