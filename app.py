@@ -96,10 +96,26 @@ st.markdown(
         color: #7652A5 !important;
       }
 
-      /* Navigation button alignment */
-      section[data-testid="stSidebar"] button {
-        text-align: left !important;
-        min-height: 42px;
+      /* Left-align sidebar navigation text and icons */
+      section[data-testid="stSidebar"] .stButton > button {
+          display: flex !important;
+          justify-content: flex-start !important;
+          text-align: left !important;
+          min-height: 40px !important;
+          padding-left: 16px !important;
+          padding-top: 5px !important;
+          padding-bottom: 5px !important;
+      }
+
+      section[data-testid="stSidebar"] .stButton > button > div {
+          display: flex !important;
+          justify-content: flex-start !important;
+          width: 100% !important;
+      }
+
+      section[data-testid="stSidebar"] .stButton > button p {
+          text-align: left !important;
+          width: 100% !important;
       }
 
       /* Metric cards */
@@ -126,6 +142,61 @@ st.markdown(
         box-shadow: 0 0 0 1px #9B7AE6 !important;
       }
 
+      /* Compact sidebar spacing */
+      section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+          gap: 0.4rem !important;
+      }
+
+      section[data-testid="stSidebar"] hr {
+          margin-top: 5px !important;
+          margin-bottom: 5px !important;
+      }
+
+      section[data-testid="stSidebar"] .stMarkdown p {
+          margin-bottom: 2px !important;
+      }
+
+      section[data-testid="stSidebar"] .stButton {
+          margin-top: 0 !important;
+          margin-bottom: 0 !important;
+      }
+
+      /* Main dashboard top spacing */
+      div[data-testid="stAppViewBlockContainer"] {
+          padding-top: 0.5rem !important;
+      }
+
+      .main .block-container {
+          padding-top: 0.5rem !important;
+      }
+
+      /* Sidebar top spacing */
+      section[data-testid="stSidebar"] > div:first-child {
+          padding-top: 0.25rem !important;
+      }
+
+      section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+          padding-top: 0.25rem !important;
+      }
+
+      /* Compact logo area */
+      section[data-testid="stSidebar"] [data-testid="stImage"] {
+          margin-top: 0 !important;
+      }
+
+      /* Profile avatar protection */
+      .profile-avatar {
+          width: 38px;
+          min-width: 38px;
+          height: 38px;
+          min-height: 38px;
+          flex: 0 0 38px;
+          box-sizing: border-box;
+          border-radius: 50%;
+          overflow: visible;
+          line-height: 1;
+      }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -136,7 +207,7 @@ NAV_ITEMS = [
     ("Dashboard", "🏠"),
     ("My Tasks", "📝"),
     ("AI Study Planner", "📅"),
-    ("AI Assistant", "🤖"),
+    ("AI Assistant", "🧠"),
     ("Smart Priorities", "🎯"),
     ("Progress Tracker", "📊"),
     ("Settings", "⚙️"),
@@ -197,7 +268,7 @@ def main() -> None:
             )
 
         st.markdown(
-            "<div style='height:10px;'></div>",
+            "<div style='height:2px;'></div>",
             unsafe_allow_html=True,
         )
 
@@ -227,7 +298,7 @@ def main() -> None:
             is_active = selected == page
 
             if st.button(
-                f"{icon}   {page}",
+                f"{icon}    {page}",
                 key=f"nav_{page.lower().replace(' ', '_')}",
                 type="primary" if is_active else "secondary",
                 use_container_width=True,
@@ -236,7 +307,7 @@ def main() -> None:
                 st.rerun()
 
         st.markdown(
-            "<div style='height:1.2rem;'></div>",
+            "<div style='height:5px;'></div>",
             unsafe_allow_html=True,
         )
 
@@ -249,12 +320,13 @@ def main() -> None:
                 display:flex;
                 align-items:center;
                 gap:10px;
-                padding:6px 0 10px;
+                min-height:54px;
+                padding:6px 0 8px;
+                margin-bottom:2px;
+                box-sizing:border-box;
+                overflow:visible;
             ">
-              <div style="
-                  width:38px;
-                  height:38px;
-                  border-radius:999px;
+              <div class="profile-avatar" style="
                   background:#EFEAFC;
                   color:#7652A5;
                   display:flex;
@@ -262,12 +334,12 @@ def main() -> None:
                   justify-content:center;
                   font-weight:700;
                   font-size:13px;
-                  flex-shrink:0;
               ">
                 {html.escape(user['initials'])}
               </div>
 
               <div style="
+                  flex:1;
                   min-width:0;
                   font-size:13.5px;
                   font-weight:600;
@@ -280,6 +352,12 @@ def main() -> None:
               </div>
             </div>
             """,
+            unsafe_allow_html=True,
+        )
+
+        # Extra space between profile and Sign Out
+        st.markdown(
+            "<div style='height:12px;'></div>",
             unsafe_allow_html=True,
         )
 
