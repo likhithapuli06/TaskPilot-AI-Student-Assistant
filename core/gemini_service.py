@@ -34,7 +34,7 @@ def _get_client() -> genai.Client:
 
 
 def _get_model() -> str:
-    return os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite").strip()
+    return os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
 
 def generate_study_plan(
