@@ -5,4 +5,4 @@ secondaryBackgroundColor = "#F2EDFA"
 textColor = "#352747"
 font = "sans serif"
 [client]
-toolbarMode = "viewer"
+toolbarMode = "minimal"
