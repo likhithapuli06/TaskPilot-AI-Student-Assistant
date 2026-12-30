@@ -67,7 +67,7 @@ st.markdown(
         box-shadow: 0 1px 2px rgba(23, 19, 36, 0.03);
       }
 
-      /* Primary buttons */
+      /* Primary buttons - Selected Navigation */
       button[kind="primary"] {
         background-color: #9B7AE6 !important;
         border-color: #9B7AE6 !important;
@@ -81,39 +81,25 @@ st.markdown(
         border-color: #7652A5 !important;
       }
 
-      /* Secondary buttons */
+      /* Secondary buttons - Normal Navigation */
       button[kind="secondary"] {
         background-color: #FFFFFF !important;
-        color: #7652A5 !important;
-        border: 1px solid #D9C9F2 !important;
+        color: #514961 !important;
+        border: 1px solid transparent !important;
         border-radius: 10px !important;
         transition: all 0.2s ease;
       }
 
       button[kind="secondary"]:hover {
         background-color: #F2EDFA !important;
-        border-color: #B99BEA !important;
+        border-color: #D9C9F2 !important;
         color: #7652A5 !important;
       }
 
-      /* Radio button accent */
-      div[data-testid="stRadio"] input[type="radio"] {
-        accent-color: #9B7AE6 !important;
-      }
-
-      /* Radio button hover */
-      div[data-testid="stRadio"] label:hover {
-        background-color: #F2EDFA !important;
-        border-radius: 10px !important;
-      }
-
-      div[data-testid="stRadio"] label[data-baseweb="radio"] {
-        color: #352747 !important;
-      }
-
-      /* Selected radio indicator */
-      div[data-testid="stRadio"] label[data-baseweb="radio"] input:checked + div {
-        border-color: #9B7AE6 !important;
+      /* Navigation button alignment */
+      section[data-testid="stSidebar"] button {
+        text-align: left !important;
+        min-height: 42px;
       }
 
       /* Metric cards */
@@ -145,15 +131,18 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-NAV_PAGES = [
-    "Dashboard",
-    "My Tasks",
-    "AI Study Planner",
-    "AI Assistant",
-    "Smart Priorities",
-    "Progress Tracker",
-    "Settings",
+# Navigation pages and icons
+NAV_ITEMS = [
+    ("Dashboard", "🏠"),
+    ("My Tasks", "📝"),
+    ("AI Study Planner", "📅"),
+    ("AI Assistant", "🤖"),
+    ("Smart Priorities", "🎯"),
+    ("Progress Tracker", "📊"),
+    ("Settings", "⚙️"),
 ]
+
+NAV_PAGES = [page for page, icon in NAV_ITEMS]
 
 
 def main() -> None:
@@ -170,6 +159,7 @@ def main() -> None:
     if current_page not in NAV_PAGES:
         current_page = "Dashboard"
 
+    # Sidebar
     with st.sidebar:
 
         # TaskPilot Logo and Brand Header
@@ -206,22 +196,47 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
 
-        st.divider()
-
-        # Sidebar Navigation
-        selected = st.radio(
-            "Navigation",
-            NAV_PAGES,
-            index=NAV_PAGES.index(current_page),
-            label_visibility="collapsed",
+        st.markdown(
+            "<div style='height:10px;'></div>",
+            unsafe_allow_html=True,
         )
 
-        if selected != current_page:
-            st.session_state["page"] = selected
-            st.rerun()
+        st.divider()
+
+        # Navigation heading
+        st.markdown(
+            """
+            <div style="
+                font-size:11px;
+                font-weight:700;
+                color:#9990AA;
+                letter-spacing:1.2px;
+                padding:4px 0 12px 4px;
+            ">
+                WORKSPACE
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        # Custom clickable navigation menu
+        selected = current_page
+
+        for page, icon in NAV_ITEMS:
+
+            is_active = selected == page
+
+            if st.button(
+                f"{icon}   {page}",
+                key=f"nav_{page.lower().replace(' ', '_')}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["page"] = page
+                st.rerun()
 
         st.markdown(
-            "<div style='height:1.5rem;'></div>",
+            "<div style='height:1.2rem;'></div>",
             unsafe_allow_html=True,
         )
 
@@ -276,6 +291,9 @@ def main() -> None:
         ):
             st.session_state.clear()
             st.rerun()
+
+    # Get the currently selected page
+    selected = st.session_state.get("page", "Dashboard")
 
     # Breadcrumb Header
     st.markdown(
