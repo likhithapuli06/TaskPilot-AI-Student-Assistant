@@ -64,7 +64,7 @@ def render_auth_screen() -> None:
             # Robot mascot
             st.image(
                 str(ASSETS_DIR / "mascot_hero.jpg"),
-                use_container_width=True,
+                width=260,
             )
 
             # Welcome heading
