@@ -87,39 +87,49 @@ REQUIREMENTS:
 
     start_time = time.perf_counter()
 
-    response = client.models.generate_content(
-        model=_get_model(),
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=(
-                "You are TaskPilot, an efficient academic study planner. "
-                "Create realistic, balanced study schedules for college students. "
-                "Use active recall, revision and practice. "
-                "Return only valid structured JSON matching the given schema."
+    try:
+        response = client.models.generate_content(
+            model=_get_model(),
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "You are TaskPilot, an efficient academic study planner. "
+                    "Create realistic, balanced study schedules for college students. "
+                    "Use active recall, revision and practice. "
+                    "Return only valid structured JSON matching the given schema."
+                ),
+                response_mime_type="application/json",
+                response_json_schema=GeneratedStudyPlan.model_json_schema(),
+                max_output_tokens=8192,
+                thinking_config=types.ThinkingConfig(
+                    thinking_level=types.ThinkingLevel.MINIMAL
+                ),
             ),
-            response_mime_type="application/json",
-            response_schema=GeneratedStudyPlan,
-            temperature=0.2,
-            max_output_tokens=8192,
-            thinking_config=types.ThinkingConfig(
-                thinking_budget=0
-            ),
-        ),
-    )
-
-    elapsed_time = time.perf_counter() - start_time
-
-    print(
-        f"[TaskPilot] Gemini API generation: "
-        f"{elapsed_time:.2f} seconds"
-    )
-
-    if not response.text:
-        raise RuntimeError(
-            "Gemini returned an empty study plan response."
         )
 
-    return GeneratedStudyPlan.model_validate_json(response.text)
+        elapsed_time = time.perf_counter() - start_time
+
+        print(
+            f"[TaskPilot] Gemini API generation: "
+            f"{elapsed_time:.2f} seconds"
+        )
+
+        if not response.text:
+            raise RuntimeError(
+                "Gemini returned an empty study plan response."
+            )
+
+        return GeneratedStudyPlan.model_validate_json(response.text)
+
+    except Exception as exc:
+        print(
+            f"[TaskPilot] Study Planner Gemini error: "
+            f"{type(exc).__name__}: {exc}"
+        )
+
+        raise RuntimeError(
+            f"Could not generate study plan: {exc}"
+        ) from exc
 
 
 def generate_daily_tip(
