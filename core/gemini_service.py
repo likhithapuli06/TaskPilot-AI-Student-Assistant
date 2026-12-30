@@ -34,7 +34,10 @@ def _get_client() -> genai.Client:
 
 
 def _get_model() -> str:
-    return os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+    return os.getenv(
+        "GEMINI_MODEL",
+        "gemini-3.5-flash-lite"
+    ).strip()
 
 
 def generate_study_plan(
@@ -52,7 +55,8 @@ def generate_study_plan(
             f"Topics: {subject.topics}\n"
             f"Exam date: {subject.exam_date}\n"
             f"Current level: {subject.current_level}\n"
-            f"Difficult subject: {'Yes' if subject.is_difficult else 'No'}"
+            f"Difficult subject: "
+            f"{'Yes' if subject.is_difficult else 'No'}"
         )
 
     prompt = f"""
@@ -104,10 +108,16 @@ REQUIREMENTS:
     )
 
     elapsed_time = time.perf_counter() - start_time
-    print(f"[TaskPilot] Gemini API generation: {elapsed_time:.2f} seconds")
+
+    print(
+        f"[TaskPilot] Gemini API generation: "
+        f"{elapsed_time:.2f} seconds"
+    )
 
     if not response.text:
-        raise RuntimeError("Gemini returned an empty study plan response.")
+        raise RuntimeError(
+            "Gemini returned an empty study plan response."
+        )
 
     return GeneratedStudyPlan.model_validate_json(response.text)
 
@@ -142,7 +152,9 @@ def generate_daily_tip(
     )
 
     if not response.text:
-        raise RuntimeError("Gemini returned an empty study tip.")
+        raise RuntimeError(
+            "Gemini returned an empty study tip."
+        )
 
     return DailyStudyTip.model_validate_json(response.text)
 
@@ -156,6 +168,11 @@ def chat_with_assistant(
 ) -> str:
 
     client = _get_client()
+
+    if not user_message or not user_message.strip():
+        raise ValueError(
+            "Please enter a message before sending."
+        )
 
     task_lines = (
         "\n".join(
@@ -171,25 +188,51 @@ def chat_with_assistant(
         f"{'Student' if message['role'] == 'user' else 'TaskPilot'}: "
         f"{message['content']}"
         for message in history[-8:]
+        if message.get("content", "").strip()
     )
 
-    prompt = f"{transcript}\nStudent: {user_message}".strip()
+    prompt = (
+        f"{transcript}\nStudent: {user_message.strip()}"
+        if transcript
+        else user_message.strip()
+    )
 
-    response = client.models.generate_content(
-        model=_get_model(),
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=(
-                f"You are TaskPilot AI Assistant for {student_name} ({major}). "
-                f"Answer clearly and practically. Active tasks context:\n{task_lines}"
+    try:
+        response = client.models.generate_content(
+            model=_get_model(),
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    f"You are TaskPilot AI Assistant for "
+                    f"{student_name} ({major}). "
+                    "Answer clearly, accurately and practically. "
+                    "Explain difficult concepts in simple language. "
+                    "Use examples when helpful. "
+                    "Keep answers relevant to the student's question. "
+                    f"Active tasks context:\n{task_lines}"
+                ),
+                thinking_config=types.ThinkingConfig(
+                    thinking_level=types.ThinkingLevel.MINIMAL
+                ),
             ),
-        ),
-    )
+        )
 
-    if not response.text:
-        raise RuntimeError("Gemini returned an empty reply.")
+        if not response.text:
+            raise RuntimeError(
+                "Gemini returned an empty reply."
+            )
 
-    return response.text.strip()
+        return response.text.strip()
+
+    except Exception as exc:
+        print(
+            f"[TaskPilot] Gemini Assistant error: "
+            f"{type(exc).__name__}: {exc}"
+        )
+
+        raise RuntimeError(
+            f"AI Assistant could not generate a reply: {exc}"
+        ) from exc
 
 
 def analyze_smart_priorities(
@@ -227,6 +270,8 @@ def analyze_smart_priorities(
     )
 
     if not response.text:
-        raise RuntimeError("Gemini returned an empty priority report.")
+        raise RuntimeError(
+            "Gemini returned an empty priority report."
+        )
 
     return SmartPriorityReport.model_validate_json(response.text)
