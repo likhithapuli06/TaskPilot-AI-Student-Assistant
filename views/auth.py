@@ -11,6 +11,22 @@ ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
 
 def render_auth_screen() -> None:
 
+    # Hide image toolbar and full-view option
+    st.markdown(
+        """
+        <style>
+        [data-testid="stImage"] button {
+            display: none !important;
+        }
+
+        [data-testid="stImage"] [data-testid="stElementToolbar"] {
+            display: none !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
     st.markdown(
         "<div style='height: 1.5rem;'></div>",
         unsafe_allow_html=True,
@@ -64,7 +80,7 @@ def render_auth_screen() -> None:
             # Robot mascot
             st.image(
                 str(ASSETS_DIR / "mascot_hero.jpg"),
-                width=260,
+                use_container_width=True,
             )
 
             # Welcome heading
@@ -226,5 +242,3 @@ def render_auth_screen() -> None:
 
                         except Exception as exc:
                             st.error(str(exc))
-
-
